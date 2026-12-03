@@ -202,7 +202,12 @@ def busca_seleccion_con_mas_goles(partidos: list[Partido]) -> tuple[str, int] | 
     tuple[str, int] | None: Selección con más goles y su total, o None si no hay partidos.
     """
     # TODO: Ejercicio 7
-    pass
+    goles_por_seleccion = defaultdict(int)
+    for p in partidos:
+        goles_por_seleccion[p.home_team] += p.home_score
+        goles_por_seleccion[p.away_team] += p.away_score
+
+    return max(goles_por_seleccion.items(), key=lambda item:item[1], default = None)
 
 
 def ha_ganado_alguna_vez(partidos: list[Partido], seleccion: str, rival: str) -> bool:
@@ -218,7 +223,10 @@ def ha_ganado_alguna_vez(partidos: list[Partido], seleccion: str, rival: str) ->
     bool: True si la selección ha ganado al rival en al menos un partido, False en caso contrario.
     """
     # TODO: Ejercicio 8
-    pass
+    return any(goles_a_favor(p, seleccion) > goles_en_contra(p,seleccion)
+               for p in partidos
+               if juega(p,seleccion) and juega(p,rival))
+    
 
 def busca_primera_victoria(partidos: list[Partido], seleccion: str) -> Partido | None:
     """
@@ -233,6 +241,7 @@ def busca_primera_victoria(partidos: list[Partido], seleccion: str) -> Partido |
     Partido | None: Primera victoria de la selección, o None si no ha ganado ningún partido.
     """
     # TODO: Ejercicio 9
+    return min( (p for p in partidos if juega(p,seleccion) and (goles_a_favor(p,seleccion)>goles_en_contra(p,seleccion))) , key=lambda p:p.date, default=None)
     pass
 
 def busca_mayores_goleadas(partidos: list[Partido], seleccion: str, n: int = 5) -> list[Partido]:
@@ -250,6 +259,8 @@ def busca_mayores_goleadas(partidos: list[Partido], seleccion: str, n: int = 5) 
     list[Partido]: Lista con las n mayores goleadas conseguidas por la selección.
     """
     # TODO: Ejercicio 10
+    return sorted((p for p in partidos if juega(p,seleccion) and goles_a_favor(p,seleccion)>goles_en_contra(p,seleccion)),
+           key =lambda p: (goles_a_favor(p,seleccion) - goles_en_contra(p,seleccion), goles_a_favor(p,seleccion), p.date), reverse = True)[:n]
     pass
 
 def calcula_media_goles_por_edicion(partidos: list[Partido], torneo: str) -> dict[int, float]:
